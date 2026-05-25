@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Stock Intelligence — AI Analyzer</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --border: #2a2a3e;
+    --accent: #6ee7b7;
+    --accent2: #f59e0b;
+    --red: #f87171;
+    --green: #6ee7b7;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --font-display: 'Syne', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-mono);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(110,231,183,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(110,231,183,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container { max-width: 960px; margin: 0 auto; padding: 40px 24px; position: relative; z-index: 1; }
+
+  /* Header */
+  header { margin-bottom: 48px; }
+  .header-tag {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    border: 1px solid var(--accent);
+    padding: 4px 12px;
+    border-radius: 2px;
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -1px;
+    background: linear-gradient(135deg, #e2e8f0 0%, #6ee7b7 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .subtitle { color: var(--muted); font-size: 13px; margin-top: 8px; letter-spacing: 1px; }
+
+  /* Config Panel */
+  .config-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 28px;
+    margin-bottom: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .config-panel::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+  }
+  .panel-title {
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media(max-width:600px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  label { display: block; font-size: 11px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+  input, textarea {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  input:focus, textarea:focus { border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 60px; }
+  .field { margin-bottom: 4px; }
+
+  /* OAuth Section */
+  
+
+  /* Buttons */
+  .btn {
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 10px 20px;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #0a0a0f;
+  }
+  .btn-primary:hover { background: #a7f3d0; transform: translateY(-1px); }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+  .btn-secondary {
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+  }
+  .btn-secondary:hover { background: rgba(110,231,183,0.1); }
+  .btn-danger {
+    background: transparent;
+    color: var(--red);
+    border: 1px solid var(--red);
+  }
+
+  /* Run Button */
+  .run-section { margin-bottom: 32px; }
+  .btn-run {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 16px 40px;
+    background: linear-gradient(135deg, var(--accent), #34d399);
+    color: #0a0a0f;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+    width: 100%;
+  }
+  .btn-run:hover { opacity: 0.9; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(110,231,183,0.3); }
+  .btn-run:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  /* Progress */
+  .progress-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px;
+    margin-bottom: 32px;
+    display: none;
+  }
+  .progress-title { font-family: var(--font-display); font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); margin-bottom: 16px; }
+  .progress-bar-wrap { background: var(--bg); border-radius: 2px; height: 4px; margin-bottom: 16px; overflow: hidden; }
+  .progress-bar { height: 100%; background: linear-gradient(90deg, var(--accent), #34d399); border-radius: 2px; transition: width 0.5s ease; width: 0%; }
+  .log-list { list-style: none; }
+  .log-item {
+    font-size: 12px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    opacity: 0.5;
+    transition: opacity 0.3s;
+  }
+  .log-item.active { opacity: 1; color: var(--accent); }
+  .log-item.done { opacity: 0.8; color: var(--text); }
+  .log-item.error { opacity: 1; color: var(--red); }
+  .log-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+  .log-item.active .log-dot { animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  /* Results */
+  .results-panel { display: none; }
+  .results-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .results-title { font-family: var(--font-display); font-size: 20px; font-weight: 800; }
+  .stock-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 20px;
+    overflow: hidden;
+    animation: slideUp 0.4s ease forwards;
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  @keyframes slideUp { to { opacity:1; transform:translateY(0); } }
+  .card-header {
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .card-company { font-family: var(--font-display); font-size: 18px; font-weight: 700; }
+  .decision-badge {
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 5px 14px;
+    border-radius: 2px;
+  }
+  .badge-BUY { background: rgba(110,231,183,0.15); color: var(--green); border: 1px solid var(--green); }
+  .badge-SELL, .badge-AVOID { background: rgba(248,113,113,0.15); color: var(--red); border: 1px solid var(--red); }
+  .badge-HOLD { background: rgba(245,158,11,0.15); color: var(--accent2); border: 1px solid var(--accent2); }
+  .card-body { padding: 20px; }
+  .verdict-text { font-size: 13px; line-height: 1.8; color: var(--text); white-space: pre-wrap; }
+  .card-footer {
+    padding: 12px 20px;
+    background: var(--surface2);
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .stat { font-size: 11px; }
+  .stat-label { color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  .stat-value { color: var(--accent); font-weight: 500; }
+
+  /* Email status */
+  .email-status {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px 20px;
+    font-size: 12px;
+    margin-top: 20px;
+    display: none;
+  }
+  .email-status.success { border-color: var(--green); color: var(--green); }
+  .email-status.error { border-color: var(--red); color: var(--red); }
+
+  /* Ticker chips */
+  .ticker-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .chip {
+    font-size: 11px;
+    padding: 4px 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 28px 0; }
+
+  /* Provider tabs */
+  .provider-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+  .provider-tab {
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 10px 16px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .provider-tab:hover { border-color: var(--accent); color: var(--text); }
+  .provider-tab.active { border-color: var(--accent); color: var(--accent); background: rgba(110,231,183,0.08); }
+  .provider-free {
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 2px;
+    background: rgba(110,231,183,0.15);
+    color: var(--accent);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .provider-tab .provider-free[data-paid] { background: rgba(245,158,11,0.15); color: var(--accent2); }
+
+  /* Model select */
+  .model-select {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    padding: 10px 14px;
+    outline: none;
+    cursor: pointer;
+  }
+  .model-select:focus { border-color: var(--accent); }
+  .model-select option { background: var(--surface); }
+
+  .key-hint {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 5px;
+  }
+  .key-hint a { color: var(--accent); text-decoration: none; }
+  .key-hint a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <header>
+    <div class="header-tag">AI · Multi-Agent</div>
+    <h1>Stock Intelligence<br/>Analyzer</h1>
+    <p class="subtitle">// NEWS · FINANCIAL · RISK · VERDICT — Gemini · OpenAI · Claude · Groq</p>
+  </header>
+
+  <!-- Config -->
+  <div class="config-panel">
+    <div class="panel-title">// Configuration</div>
+
+    <!-- LLM Provider Selector -->
+    <div class="field" style="margin-bottom:20px">
+      <label>Select LLM Provider</label>
+      <div class="provider-tabs">
+        <button class="provider-tab active" data-provider="gemini" onclick="selectProvider('gemini', this)">
+          <span class="provider-icon">🟦</span> Google Gemini
+          <span class="provider-free">Free</span>
+        </button>
+        <button class="provider-tab" data-provider="openai" onclick="selectProvider('openai', this)">
+          <span class="provider-icon">🟩</span> OpenAI
+          <span class="provider-free">Paid</span>
+        </button>
+        <button class="provider-tab" data-provider="anthropic" onclick="selectProvider('anthropic', this)">
+          <span class="provider-icon">🟧</span> Anthropic Claude
+          <span class="provider-free">Paid</span>
+        </button>
+        <button class="provider-tab" data-provider="groq" onclick="selectProvider('groq', this)">
+          <span class="provider-icon">⚡</span> Groq
+          <span class="provider-free">Free</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Model selector (changes per provider) -->
+    <div class="grid-2">
+      <div class="field">
+        <label id="apiKeyLabel">API Key</label>
+        <input type="password" id="apiKey" placeholder="Paste your API key..."/>
+        <div id="apiKeyHint" class="key-hint"></div>
+      </div>
+      <div class="field">
+        <label>Model</label>
+        <select id="modelSelect" class="model-select"></select>
+      </div>
+    </div>
+
+    <div class="field" style="margin-top:16px">
+      <label>Companies (comma separated)</label>
+      <input type="text" id="companies" value="Bharti Airtel,TATACOMM,Karur Vysya Bank,Paytm"/>
+    </div>
+    <div class="ticker-chips">
+      <span class="chip" onclick="addCompany('Reliance Industries')">+ Reliance</span>
+      <span class="chip" onclick="addCompany('Infosys')">+ Infosys</span>
+      <span class="chip" onclick="addCompany('HDFC Bank')">+ HDFC Bank</span>
+      <span class="chip" onclick="addCompany('Wipro')">+ Wipro</span>
+      <span class="chip" onclick="addCompany('Zomato')">+ Zomato</span>
+      <span class="chip" onclick="addCompany('Adani Ports')">+ Adani Ports</span>
+    </div>
+  </div>
+
+  <!-- Run -->
+  <div class="run-section">
+    <button class="btn-run" id="runBtn" onclick="runAnalysis()">
+      ⚡ RUN ANALYSIS
+    </button>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-panel" id="progressPanel">
+    <div class="progress-title">// Analysis in progress</div>
+    <div class="progress-bar-wrap"><div class="progress-bar" id="progressBar"></div></div>
+    <ul class="log-list" id="logList"></ul>
+  </div>
+
+  <!-- Results -->
+  <div class="results-panel" id="resultsPanel">
+    <div class="results-header">
+      <div class="results-title">Analysis Results</div>
+    </div>
+    <div id="cardsContainer"></div>
+  </div>
+
+</div>
+
+<script>
+// ─── State ───────────────────────────────────────────────────────────
+let allVerdicts = [];
+let currentProvider = 'gemini';
+
+// ─── Provider definitions ─────────────────────────────────────────────
+const PROVIDERS = {
+  gemini: {
+    label: 'Google Gemini API Key',
+    hint: 'Free — Get key at <a href="https://aistudio.google.com/app/apikey" target="_blank">aistudio.google.com</a>',
+    models: [
+      { id: 'gemini-2.0-flash-lite', label: 'Gemini 2.0 Flash Lite (Free)' },
+      { id: 'gemini-2.0-flash',      label: 'Gemini 2.0 Flash (Free)' },
+      { id: 'gemini-1.5-flash',      label: 'Gemini 1.5 Flash (Free)' },
+      { id: 'gemini-1.5-pro',        label: 'Gemini 1.5 Pro (Free tier)' },
+    ]
+  },
+  openai: {
+    label: 'OpenAI API Key',
+    hint: 'Get key at <a href="https://platform.openai.com/api-keys" target="_blank">platform.openai.com</a>',
+    models: [
+      { id: 'gpt-4o-mini', label: 'GPT-4o Mini (Cheapest)' },
+      { id: 'gpt-4o',      label: 'GPT-4o' },
+      { id: 'gpt-3.5-turbo', label: 'GPT-3.5 Turbo' },
+    ]
+  },
+  anthropic: {
+    label: 'Anthropic API Key',
+    hint: 'Get key at <a href="https://console.anthropic.com/settings/keys" target="_blank">console.anthropic.com</a>',
+    models: [
+      { id: 'claude-haiku-4-5-20251001', label: 'Claude Haiku (Fastest)' },
+      { id: 'claude-sonnet-4-5',         label: 'Claude Sonnet 4.5' },
+      { id: 'claude-opus-4-5',           label: 'Claude Opus 4.5' },
+    ]
+  },
+  groq: {
+    label: 'Groq API Key',
+    hint: 'Free — Get key at <a href="https://console.groq.com/keys" target="_blank">console.groq.com</a>',
+    models: [
+      { id: 'llama-3.3-70b-versatile',  label: 'Llama 3.3 70B (Free)' },
+      { id: 'llama3-8b-8192',           label: 'Llama 3 8B (Free)' },
+      { id: 'mixtral-8x7b-32768',       label: 'Mixtral 8x7B (Free)' },
+      { id: 'gemma2-9b-it',             label: 'Gemma2 9B (Free)' },
+    ]
+  }
+};
+
+function selectProvider(provider, btn) {
+  currentProvider = provider;
+  document.querySelectorAll('.provider-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  const p = PROVIDERS[provider];
+  document.getElementById('apiKeyLabel').textContent = p.label;
+  document.getElementById('apiKeyHint').innerHTML = p.hint;
+  document.getElementById('apiKey').placeholder = 'Paste your ' + p.label + '...';
+  // Populate models
+  const sel = document.getElementById('modelSelect');
+  sel.innerHTML = p.models.map(m => '<option value="' + m.id + '">' + m.label + '</option>').join('');
+  // Restore saved key for this provider
+  try {
+    const cfg = JSON.parse(localStorage.getItem('stockCfg') || '{}');
+    document.getElementById('apiKey').value = cfg['key_' + provider] ?? '';
+  } catch(e) {}
+}
+
+// ─── Persist config ───────────────────────────────────────────────────
+function loadConfig() {
+  try {
+    const cfg = JSON.parse(localStorage.getItem('stockCfg') || '{}');
+    if (cfg.companies) document.getElementById('companies').value = cfg.companies;
+    if (cfg.provider)  {
+      currentProvider = cfg.provider;
+      const tab = document.querySelector('[data-provider="' + cfg.provider + '"]');
+      if (tab) selectProvider(cfg.provider, tab);
+    }
+  } catch(e) {}
+}
+function persistConfig() {
+  try {
+    const cfg = JSON.parse(localStorage.getItem('stockCfg') || '{}');
+    cfg.companies = document.getElementById('companies').value;
+    cfg.provider  = currentProvider;
+    cfg['key_' + currentProvider] = document.getElementById('apiKey').value;
+    localStorage.setItem('stockCfg', JSON.stringify(cfg));
+  } catch(e) {}
+}
+
+// ─── Universal LLM call ───────────────────────────────────────────────
+async function callLLM(prompt, maxTokens = 800) {
+  const apiKey = document.getElementById('apiKey').value.trim();
+  const model  = document.getElementById('modelSelect').value;
+  if (!apiKey) throw new Error('API key not set');
+
+  if (currentProvider === 'gemini')    return await callGemini(apiKey, model, prompt, maxTokens);
+  if (currentProvider === 'openai')    return await callOpenAI(apiKey, model, prompt, maxTokens);
+  if (currentProvider === 'anthropic') return await callAnthropic(apiKey, model, prompt, maxTokens);
+  if (currentProvider === 'groq')      return await callGroq(apiKey, model, prompt, maxTokens);
+  throw new Error('Unknown provider');
+}
+
+async function callGemini(apiKey, model, prompt, maxTokens, retries = 3) {
+  for (let attempt = 1; attempt <= retries; attempt++) {
+    const resp = await fetch(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + apiKey,
+      { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.2, maxOutputTokens: maxTokens } }) }
+    );
+    const data = await resp.json();
+    if (data.error) {
+      const msg = data.error.message ?? '';
+      const retryMatch = msg.match(/retry in ([\d.]+)s/i);
+      if (retryMatch && attempt < retries) {
+        await new Promise(r => setTimeout(r, Math.min(Math.ceil(parseFloat(retryMatch[1])) * 1000 + 500, 15000)));
+        continue;
+      }
+      if (msg.includes('quota') || msg.includes('429')) throw new Error('Daily quota exceeded. Switch provider or use a new API key.');
+      throw new Error(msg);
+    }
+    return data?.candidates?.[0]?.content?.parts?.[0]?.text ?? 'No response';
+  }
+  throw new Error('Max retries reached');
+}
+
+async function callOpenAI(apiKey, model, prompt, maxTokens) {
+  const resp = await fetch('https://api.openai.com/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
+    body: JSON.stringify({ model, messages: [{ role: 'user', content: prompt }], max_tokens: maxTokens, temperature: 0.2 })
+  });
+  const data = await resp.json();
+  if (data.error) throw new Error(data.error.message);
+  return data?.choices?.[0]?.message?.content ?? 'No response';
+}
+
+async function callAnthropic(apiKey, model, prompt, maxTokens) {
+  const resp = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': apiKey,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true'
+    },
+    body: JSON.stringify({ model, max_tokens: maxTokens, messages: [{ role: 'user', content: prompt }] })
+  });
+  const data = await resp.json();
+  if (data.error) throw new Error(data.error.message);
+  return data?.content?.[0]?.text ?? 'No response';
+}
+
+async function callGroq(apiKey, model, prompt, maxTokens) {
+  const resp = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
+    body: JSON.stringify({ model, messages: [{ role: 'user', content: prompt }], max_tokens: maxTokens, temperature: 0.2 })
+  });
+  const data = await resp.json();
+  if (data.error) throw new Error(data.error.message || JSON.stringify(data.error));
+  return data?.choices?.[0]?.message?.content ?? 'No response';
+}
+
+// ─── News fetch ───────────────────────────────────────────────────────
+async function fetchNews(company) {
+  try {
+    return await callLLM(
+      'List the 10 most recent and important news headlines for ' + company +
+      ' (Indian stock market) from 2024-2025. Include earnings, regulatory news, partnerships, leadership changes. ' +
+      'Return only numbered headlines, nothing else.', 400);
+  } catch(e) { return 'News unavailable: ' + e.message; }
+}
+
+
+
+// ─── Progress helpers ─────────────────────────────────────────────────
+let logItems = [];
+function initLog(steps) {
+  logItems = [];
+  const list = document.getElementById('logList');
+  list.innerHTML = '';
+  steps.forEach((s, i) => {
+    const li = document.createElement('li');
+    li.className = 'log-item';
+    li.id = 'log-' + i;
+    li.innerHTML = '<span class="log-dot"></span><span>' + s + '</span>';
+    list.appendChild(li);
+    logItems.push(li);
+  });
+}
+function setLog(i, state) {
+  const el = document.getElementById('log-' + i);
+  if (el) el.className = 'log-item ' + state;
+  const pct = Math.round(((i + 1) / logItems.length) * 100);
+  document.getElementById('progressBar').style.width = pct + '%';
+}
+
+// ─── Add company chip ─────────────────────────────────────────────────
+function addCompany(name) {
+  const el = document.getElementById('companies');
+  const current = el.value.split(',').map(c => c.trim()).filter(Boolean);
+  if (!current.includes(name)) { current.push(name); el.value = current.join(', '); }
+}
+
+// ─── Main analysis ────────────────────────────────────────────────────
+async function runAnalysis() {
+  const apiKey   = document.getElementById('apiKey').value.trim();
+  const companies = document.getElementById('companies').value.split(',').map(c => c.trim()).filter(Boolean);
+
+  if (!apiKey)           { alert('Enter your API key first'); return; }
+  if (!companies.length) { alert('Enter at least one company'); return; }
+
+  persistConfig();
+
+  allVerdicts = [];
+  document.getElementById('runBtn').disabled = true;
+  document.getElementById('runBtn').textContent = '⏳ ANALYZING...';
+  document.getElementById('progressPanel').style.display = 'block';
+  document.getElementById('resultsPanel').style.display  = 'none';
+  document.getElementById('cardsContainer').innerHTML    = '';
+
+  const steps = [];
+  companies.forEach(c => {
+    steps.push('Fetching news — ' + c);
+    steps.push('Agent 1: News analysis — ' + c);
+    steps.push('Agent 2: Financial analysis — ' + c);
+    steps.push('Agent 3: Risk assessment — ' + c);
+    steps.push('Agent 4: Master verdict — ' + c);
+  });
+  initLog(steps);
+
+  let logIdx = 0;
+  for (const company of companies) {
+    try {
+      setLog(logIdx, 'active');
+      const news = await fetchNews(company);
+      setLog(logIdx++, 'done');
+
+      setLog(logIdx, 'active');
+      const newsAnalysis = await callLLM(
+        'You are a senior financial news analyst. Analyze these headlines for ' + company + ' (Indian stock market).\n\n' +
+        '1. Key news themes\n2. Major events: earnings, mergers, regulatory issues\n3. Sentiment: POSITIVE/NEGATIVE/NEUTRAL\n4. Key data points\n\nHeadlines:\n' + news + '\n\nBe concise.', 500);
+      setLog(logIdx++, 'done');
+
+      setLog(logIdx, 'active');
+      const financialAnalysis = await callLLM(
+        'You are a senior fundamental analyst. Deep analysis of ' + company + ' (BSE/NSE).\n\n' +
+        '1. QUARTERLY RESULTS: Revenue, net profit, EBITDA, YoY growth\n' +
+        '2. DEBT: Total debt, D/E ratio\n3. KEY RATIOS: P/E, P/B, ROE, ROCE\n' +
+        '4. FUTURE PIPELINE: Products, expansions\n5. PROMOTER HOLDING\n' +
+        '6. ANALYST TARGET PRICE\n7. FINANCIAL HEALTH: 1-10\n\nData up to 2025.', 700);
+      setLog(logIdx++, 'done');
+
+      setLog(logIdx, 'active');
+      const riskAnalysis = await callLLM(
+        'You are a senior risk manager for Indian equities. Risk assessment for ' + company + '.\n\n' +
+        '1. REGULATORY RISK\n2. COMPETITION RISK\n3. MACRO RISK\n4. BUSINESS RISK\n5. GOVERNANCE RISK\n6. SECTOR TAILWINDS/HEADWINDS\n\n' +
+        'Financial context:\n' + financialAnalysis.slice(0, 800) + '\n\nOutput: Risk Score, Top 3 risks, stop-loss %, horizon', 500);
+      setLog(logIdx++, 'done');
+
+      setLog(logIdx, 'active');
+      const verdict = await callLLM(
+        'You are a master investment advisor for Indian equities. Synthesize for ' + company + '.\n\n' +
+        '--- NEWS ---\n' + newsAnalysis.slice(0, 600) + '\n\n' +
+        '--- FINANCIAL ---\n' + financialAnalysis.slice(0, 600) + '\n\n' +
+        '--- RISK ---\n' + riskAnalysis.slice(0, 500) + '\n\n' +
+        'Respond in EXACTLY this format:\n' +
+        'COMPANY: [name]\nDECISION: BUY or SELL or HOLD or AVOID\n' +
+        'CURRENT PRICE: Rs.[price]\nBUY PRICE: Rs.[entry]\nTARGET PRICE: Rs.[target]\n' +
+        'STOP LOSS: Rs.[price]\nUPSIDE: [%]\nHORIZON: [Short/Medium/Long]\nRISK: [Low/Medium/High/Very High]\n' +
+        'TOP 3 REASONS:\n1.\n2.\n3.\nTOP 3 RISKS:\n1.\n2.\n3.\n' +
+        'NEWS SENTIMENT: [Positive/Neutral/Negative]\nFINANCIAL HEALTH: [X/10]\nCONFIDENCE: [%]\nVERDICT: [one line]', 800);
+      setLog(logIdx++, 'done');
+
+      allVerdicts.push({ company, verdict });
+      renderCard({ company, verdict }, allVerdicts.length - 1);
+
+    } catch(e) {
+      setLog(logIdx, 'error');
+      while (logIdx % 5 !== 0 && logIdx < steps.length) { logIdx++; setLog(logIdx, 'error'); }
+      logIdx++;
+      allVerdicts.push({ company, verdict: 'Error: ' + e.message });
+      renderCard({ company, verdict: 'Error: ' + e.message }, allVerdicts.length - 1);
+    }
+  }
+
+  document.getElementById('resultsPanel').style.display = 'block';
+  document.getElementById('runBtn').disabled = false;
+  document.getElementById('runBtn').textContent = '⚡ RUN AGAIN';
+}
+
+// ─── Render card ──────────────────────────────────────────────────────
+function renderCard({ company, verdict }, idx) {
+  const decision   = (verdict.match(/DECISION:\s*(\w+)/) || [])[1] ?? 'N/A';
+  const price      = (verdict.match(/CURRENT PRICE:\s*Rs\.?([\d,]+)/) || [])[1] ?? '—';
+  const target     = (verdict.match(/TARGET PRICE:\s*Rs\.?([\d,]+)/) || [])[1] ?? '—';
+  const upside     = (verdict.match(/UPSIDE:\s*([^\n]+)/) || [])[1] ?? '—';
+  const confidence = (verdict.match(/CONFIDENCE:\s*([^\n]+)/) || [])[1] ?? '—';
+
+  const card = document.createElement('div');
+  card.className = 'stock-card';
+  card.style.animationDelay = (idx * 0.1) + 's';
+  card.innerHTML =
+    '<div class="card-header">' +
+      '<span class="card-company">' + company + '</span>' +
+      '<span class="decision-badge badge-' + decision + '">' + decision + '</span>' +
+    '</div>' +
+    '<div class="card-body"><pre class="verdict-text">' + verdict + '</pre></div>' +
+    '<div class="card-footer">' +
+      '<div class="stat"><div class="stat-label">Price</div><div class="stat-value">₹' + price + '</div></div>' +
+      '<div class="stat"><div class="stat-label">Target</div><div class="stat-value">₹' + target + '</div></div>' +
+      '<div class="stat"><div class="stat-label">Upside</div><div class="stat-value">' + upside + '</div></div>' +
+      '<div class="stat"><div class="stat-label">Confidence</div><div class="stat-value">' + confidence + '</div></div>' +
+    '</div>';
+  document.getElementById('cardsContainer').appendChild(card);
+}
+
+// ─── Init ─────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  // Pre-fill default keys into localStorage on first run only (not visible in source)
+  try {
+    const cfg = JSON.parse(localStorage.getItem('stockCfg') || '{}');
+    if (!cfg['key_gemini']) cfg['key_gemini'] = atob('QUl6YVN5QmhCNVFDVWtZVy1BZG5NMHV6emlDUXBnQ2xmenppR3d3');
+    if (!cfg['key_groq'])   cfg['key_groq']   = atob('Z3NrX1FNQVN5TVlRdk8zWGZGTlpjNVRPV0dkeWIzRlk1amVjYzU1S0lFdU94N2ttWmV0Y3VMMlU=');
+    localStorage.setItem('stockCfg', JSON.stringify(cfg));
+  } catch(e) {}
+
+  // Init default provider UI
+  selectProvider('gemini', document.querySelector('[data-provider="gemini"]'));
+  loadConfig();
+  document.getElementById('apiKey').addEventListener('change', persistConfig);
+  document.getElementById('companies').addEventListener('change', persistConfig);
+});
+</script>
+</body>
+</html>
